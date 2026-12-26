@@ -62,4 +62,18 @@ describe RvmCookbook::RvmHelper do
       expect(helper.rvm_installed?).to be(true).or be(false)
     end
   end
+
+  describe '#gem_present?' do
+    it 'checks the exact gem and requested version within the gemset' do
+      expect(helper).to receive(:shell_out).with('/usr/local/rvm/bin/rvm 3.2.0@app do gem list --installed --exact rake --version 13.1.0',
+                                                environment: helper.rvm_env, user: nil).and_return(double(exitstatus: 0, stdout: "true\n"))
+      expect(helper.gem_present?('3.2.0@app', 'rake', '13.1.0')).to be(true)
+    end
+
+    it 'treats a failed exact name lookup as missing' do
+      expect(helper).to receive(:shell_out).with('/usr/local/rvm/bin/rvm default do gem list --installed --exact rack',
+                                                environment: helper.rvm_env, user: nil).and_return(double(exitstatus: 1, stdout: "false\n"))
+      expect(helper.gem_present?('default', 'rack')).to be(false)
+    end
+  end
 end

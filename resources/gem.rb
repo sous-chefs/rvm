@@ -28,7 +28,7 @@ property :source,
          description: 'Custom gem source URL'
 
 property :options,
-         String,
+         [String, Array],
          description: 'Additional options to pass to gem install'
 
 default_action :install
@@ -56,7 +56,7 @@ action :upgrade do
     command build_gem_command('update')
     environment rvm_env(new_resource.user)
     user new_resource.user if new_resource.user
-    only_if { gem_installed? }
+    only_if { gem_installed?(nil) }
   end
 end
 
@@ -72,23 +72,18 @@ action_class do
   end
 
   def build_gem_command(action)
-    rvm_bin_path = rvm_bin(new_resource.user)
-    cmd = "#{rvm_bin_path} #{ruby_with_gemset} do gem #{action} #{new_resource.package_name}"
-    cmd += " --version '#{new_resource.version}'" if new_resource.version && action == 'install'
-    cmd += " --source #{new_resource.source}" if new_resource.source && action == 'install'
-    cmd += " #{new_resource.options}" if new_resource.options
+    args = [rvm_bin(new_resource.user), ruby_with_gemset, 'do', 'gem', action, new_resource.package_name]
+    args.push('--version', new_resource.version) if new_resource.version && action != 'update'
+    args.push('--source', new_resource.source) if new_resource.source && action != 'uninstall'
+    cmd = Shellwords.join(args)
+    options = new_resource.options
+    cmd += " #{options.is_a?(Array) ? Shellwords.join(options) : options}" if options
     cmd += ' --no-document' if action == 'install'
     cmd += ' -x -I' if action == 'uninstall'
     cmd
   end
 
-  def gem_installed?
-    rvm_bin_path = rvm_bin(new_resource.user)
-    cmd = shell_out(
-      "#{rvm_bin_path} #{ruby_with_gemset} do gem list -i #{new_resource.package_name}",
-      environment: rvm_env(new_resource.user),
-      user: new_resource.user
-    )
-    cmd.exitstatus.zero? && cmd.stdout.strip == 'true'
+  def gem_installed?(version = new_resource.version)
+    gem_present?(ruby_with_gemset, new_resource.package_name, version, new_resource.user)
   end
 end
