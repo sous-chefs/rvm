@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'shellwords'
+
 module RvmCookbook
   module RvmHelper
     # Returns the RVM installation path for a user or system
@@ -54,6 +56,13 @@ module RvmCookbook
 
       cmd = shell_out("#{rvm_bin(user)} alias show default", environment: rvm_env(user), user: user)
       cmd.exitstatus.zero? ? cmd.stdout.strip : nil
+    end
+
+    def gem_present?(selector, name, version = nil, user = nil)
+      args = [rvm_bin(user), selector, 'do', 'gem', 'list', '--installed', '--exact', name]
+      args.push('--version', version) if version
+      result = shell_out(Shellwords.join(args), environment: rvm_env(user), user: user)
+      result.exitstatus.zero? && result.stdout.strip == 'true'
     end
 
     # Check if a gemset exists
