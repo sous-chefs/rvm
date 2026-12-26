@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [3.1.0](https://github.com/sous-chefs/rvm/compare/v3.0.1...v3.1.0) (2026-12-26)
+
+
+### Features
+
+* respect gem versions and support structured command options ([#482](https://github.com/sous-chefs/rvm/issues/482)) ([70eedf6](https://github.com/sous-chefs/rvm/commit/70eedf65a6e069d0cb164bca52ce762d786ad0d0))
+
 ## [3.0.1](https://github.com/sous-chefs/rvm/compare/v3.0.0...v3.0.1) (2026-07-09)
 
 
